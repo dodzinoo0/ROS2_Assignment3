@@ -16,6 +16,7 @@ def generate_launch_description():
     dry_run = LaunchConfiguration('dry_run')
     use_rviz = LaunchConfiguration('use_rviz')
     use_serial = LaunchConfiguration('use_serial')
+    auto_loop = LaunchConfiguration('auto_loop')
 
     sim_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -37,6 +38,25 @@ def generate_launch_description():
         }],
     )
 
+    pick_and_place_client = Node(
+        package='arm_controller',
+        executable='pick_and_place_client',
+        name='pick_and_place_client',
+        output='screen',
+        parameters=[{
+            'use_sim_time': True,
+            'pick_x': 0.1,
+            'pick_y': 0.0,
+            'pick_z': 0.2,
+            'drop_x': 0.2,
+            'drop_y': 0.1,
+            'drop_z': 0.05,
+            'startup_delay_sec': 4.0,
+            'cycle_delay_sec': 1.5,
+        }],
+        condition=IfCondition(auto_loop),
+    )
+
     hardware_bridge = Node(
         package='arm_hardware_bridge',
         executable='serial_bridge_node',
@@ -51,6 +71,11 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
+        DeclareLaunchArgument(
+            'auto_loop',
+            default_value='true',
+            description='Automatically repeat pick-and-place cycles until stopped (Ctrl+C)',
+        ),
         DeclareLaunchArgument(
             'use_rviz',
             default_value='true',
@@ -78,5 +103,6 @@ def generate_launch_description():
         ),
         sim_launch,
         pick_and_place_server,
+        pick_and_place_client,
         hardware_bridge,
     ])

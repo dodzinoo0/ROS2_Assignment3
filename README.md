@@ -47,9 +47,9 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-### 2. Launch Simulation + Action Server + Serial Bridge (Terminal 1)
+### 2. Launch Autonomous Repeating Pick-and-Place (Single Command)
 
-**Simulation with Gazebo + RViz2 + Action Server (serial bridge in dry-run mode):**
+**Starts Gazebo + RViz2 + Action Server + Serial Bridge + Continuous Pick-and-Place Loop (repeats automatically until `Ctrl+C`):**
 
 ```bash
 source /opt/ros/lyrical/setup.bash
@@ -63,7 +63,21 @@ ros2 launch arm_gazebo pick_and_place.launch.py
 ros2 launch arm_gazebo pick_and_place.launch.py dry_run:=false serial_port:=/dev/ttyACM0
 ```
 
-### 3. Send a Pick-and-Place Goal via CLI (Terminal 2)
+**Customize pick/drop coordinates or cycle delay by running the repeating client standalone:**
+
+```bash
+ros2 run arm_controller pick_and_place_client --ros-args   -p pick_x:=0.1 -p pick_y:=0.0 -p pick_z:=0.2   -p drop_x:=0.2 -p drop_y:=0.1 -p drop_z:=0.05   -p cycle_delay_sec:=1.5
+```
+
+### 3. Manual One-Shot CLI Goal (Optional)
+
+If you want to disable the automatic loop and send goals manually via CLI, launch with `auto_loop:=false` in Terminal 1:
+
+```bash
+ros2 launch arm_gazebo pick_and_place.launch.py auto_loop:=false
+```
+
+Then send a goal from Terminal 2:
 
 ```bash
 source /opt/ros/lyrical/setup.bash
